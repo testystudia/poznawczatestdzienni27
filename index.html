@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Psychologia Poznawcza</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+      .start-screen {
+        text-align: center;
+        padding: 60px 20px;
+      }
+      .start-screen h1 {
+        color: #667eea;
+        font-size: 42px;
+        margin-bottom: 20px;
+      }
+      .start-screen p {
+        font-size: 22px;
+        color: #666;
+        margin-bottom: 50px;
+      }
+      .btn-start {
+        padding: 18px 60px;
+        font-size: 22px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+      .btn-start:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+      }
+      .quiz-screen {
+        display: none;
+      }
+      .quiz-screen.active {
+        display: block;
+      }
+      h2 {
+        color: #667eea;
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 26px;
+      }
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+      }
+      .progress {
+        width: 100%;
+        height: 10px;
+        background: #e0e0e0;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 0.3s;
+      }
+      .counter {
+        text-align: center;
+        color: #666;
+        margin-bottom: 25px;
+        font-weight: 600;
+      }
+      .question {
+        font-size: 19px;
+        color: #333;
+        line-height: 1.8;
+        margin-bottom: 25px;
+        padding: 20px;
+        background: #f8f9ff;
+        border-radius: 10px;
+        font-weight: 500;
+      }
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .option {
+        padding: 16px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .option:hover {
+        border-color: #667eea;
+        background: #f8f9ff;
+        transform: translateX(5px);
+      }
+      .option.selected {
+        border-color: #667eea;
+        background: #f0f3ff;
+      }
+      .option.correct {
+        border-color: #4caf50;
+        background: #e8f5e9;
+      }
+      .option.incorrect {
+        border-color: #f44336;
+        background: #ffebee;
+      }
+      .letter {
+        min-width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #667eea;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        flex-shrink: 0;
+      }
+      .option.correct .letter {
+        background: #4caf50;
+      }
+      .option.incorrect .letter {
+        background: #f44336;
+      }
+      .option-text {
+        flex: 1;
+        line-height: 1.6;
+      }
+      .explanation {
+        margin-top: 25px;
+        padding: 25px;
+        background: #fff9e6;
+        border-left: 5px solid #ffc107;
+        border-radius: 10px;
+        display: none;
+      }
+      .explanation.show {
+        display: block;
+      }
+      .explanation-title {
+        font-weight: bold;
+        color: #f57c00;
+        margin-bottom: 12px;
+        font-size: 16px;
+      }
+      .explanation-text {
+        color: #555;
+        line-height: 1.8;
+      }
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        gap: 15px;
+      }
+      .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+      }
+      .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+      .btn-secondary {
+        background: #e0e0e0;
+        color: #666;
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background: #d0d0d0;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .results {
+        text-align: center;
+        display: none;
+      }
+      .results.show {
+        display: block;
+      }
+      .results h2 {
+        font-size: 32px;
+        margin-bottom: 20px;
+      }
+      .score {
+        font-size: 72px;
+        font-weight: bold;
+        color: #764ba2;
+        margin: 30px 0;
+      }
+      .message {
+        font-size: 20px;
+        color: #666;
+        margin-bottom: 30px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin: 30px 0;
+      }
+      .stat {
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 10px;
+      }
+      .stat-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #667eea;
+      }
+      .stat-label {
+        color: #666;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="start-screen" id="startScreen">
+        <h1>🧠 Quiz Psychologia Poznawcza</h1>
+        <p>Egzamin - dzienni</p>
+        <button class="btn-start" onclick="start()">Rozpocznij</button>
+      </div>
+
+      <div class="quiz-screen" id="quizScreen">
+        <h2>Quiz Psychologia Poznawcza</h2>
+        <p class="subtitle">Egzamin - dzienni</p>
+        <div class="progress">
+          <div class="progress-bar" id="progress"></div>
+        </div>
+        <div class="counter" id="counter"></div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="explanation" id="explanation">
+          <div class="explanation-title">💡 Wyjaśnienie:</div>
+          <div class="explanation-text" id="explanationText"></div>
+        </div>
+        <div class="nav">
+          <button class="btn btn-secondary" id="prev" onclick="prev()">
+            ← Poprzednie
+          </button>
+          <button class="btn btn-primary" id="next" onclick="next()">
+            Następne →
+          </button>
+        </div>
+      </div>
+
+      <div class="results" id="results">
+        <h2>🎓 Wyniki</h2>
+        <div class="score" id="score"></div>
+        <div class="message" id="msg"></div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-value" id="correct">0</div>
+            <div class="stat-label">Poprawne</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="incorrect">0</div>
+            <div class="stat-label">Błędne</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="percent">0%</div>
+            <div class="stat-label">Wynik</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="location.reload()">
+          🔄 Ponownie
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const q = [
+        {
+          q: "Pytanie 1: W klasycznych badaniach Sheparda i Metzlera nad rotacją mentalną wykazano, że czas reakcji rośnie liniowo wraz z kątem rotacji do 180°. Co ten wynik sugeruje o charakterze reprezentacji umysłowych?",
+          o: [
+            "Reprezentacje umysłowe mają właściwości analogowe do fizycznych obiektów i wymagają ciągłej transformacji przestrzennej",
+            "Rotacja mentalna jest procesem dyskretnym, przebiegającym skokowo co 30 stopni",
+            "Mózg wykorzystuje wyłącznie propozycjonalne kody symboliczne",
+            "Czas reakcji zależy od liczby cech semantycznych",
+          ],
+          c: 0,
+          e: "Liniowa zależność czasu od kąta rotacji stanowi kluczowy dowód na analogowy charakter reprezentacji mentalnych. Gdyby rotacja była procesem dyskretnym, obserwowalibyśmy skoki czasów. Wynik Sheparda i Metzlera pokazuje, że umysł rzeczywiście 'obraca' reprezentację jakby był to fizyczny obiekt - im większy kąt, tym dłuższa transformacja. To potwierdza teorię Kosslyna o quasi-przestrzennym charakterze wyobrażeń i wskazuje, że reprezentacje zachowują właściwości metryczne rzeczywistości fizycznej. Kody propozycjonalne (Pylyshyn) nie wyjaśniłyby tej systematycznej zależności od kąta.",
+        },
+        {
+          q: "Pytanie 2: Zasada pregnancji (Prägnanz) w psychologii postaci głosi, że organizacja percepcyjna dąży do najprostszej możliwej struktury. Które zjawisko NIE wynika bezpośrednio z tej zasady?",
+          o: [
+            "Tendencja do zamykania niekompletnych figur (closure)",
+            "Grupowanie elementów według bliskości i podobieństwa",
+            "Rozpoznawanie twarzy szybsze niż innych obiektów (face superiority effect)",
+            "Percepcja złożonych wzorów jako kombinacji prostszych form",
+          ],
+          c: 2,
+          e: "Efekt przewagi twarzy wynika z wyspecjalizowanych mechanizmów neuronalnych - fusiform face area (FFA) jest szczególnie wrażliwa na przetwarzanie twarzy. To przykład przetwarzania dziedzinowo-specyficznego, wykraczający poza ogólne zasady gestaltowskie. Pozostałe zjawiska są bezpośrednimi konsekwencjami zasady pregnancji: closure wynika z dążenia do kompletności, grupowanie minimalizuje złożoność percepcyjną, a percepcja złożonych wzorów jako prostszych form redukuje obciążenie poznawcze. Zasada pregnancji to fundament organizacji percepcyjnej opisany przez szkołę berlińską (Wertheimer, Köhler, Koffka).",
+        },
+        {
+          q: "Pytanie 3: W teorii perspektywy Kahnemana i Tversky'ego funkcja wartości jest asymetryczna. Jakie założenie wyjaśnia, dlaczego ludzie odczuwają stratę 100 zł silniej niż zysk tej samej kwoty?",
+          o: [
+            "Ludzie używają heurystyki dostępności przy ocenie wartości",
+            "Funkcja wartości jest wypukła dla zysków i wklęsła dla strat",
+            "Funkcja wartości jest bardziej stroma dla strat niż dla zysków (loss aversion)",
+            "Punkt odniesienia zawsze odpowiada średniemu dochodowi",
+          ],
+          c: 2,
+          e: "Awersja do straty to fundamentalne odkrycie teorii perspektywy (Nagroda Nobla 2002). Nachylenie funkcji wartości jest około 2-2.5 razy większe dla strat - strata 100 zł generuje negatywne odczucie równoważne zyskowi 225 zł. Funkcja jest też wypukła dla zysków i wklęsła dla strat (co wyjaśnia malejącą wrażliwość), ale kluczem jest różnica stromości. To wyjaśnia endowment effect, status quo bias oraz niechęć do ryzyka w zyskach przy skłonności do ryzyka w stratach. Punkt odniesienia jest subiektywny i kontekstowy, nie związany ze średnim dochodem.",
+        },
+        {
+          q: "Pytanie 4: Efekt obramowania demonstruje, jak sposób przedstawienia identycznego problemu wpływa na decyzje. W problemie choroby azjatyckiej (600 osób zagrożonych) dlaczego ludzie wybierają odmienne opcje w zależności od ramowania?",
+          o: [
+            "Prezentacja w kategoriach zysków aktywuje myślenie heurystyczne",
+            "Ramowanie w kategoriach zysków prowadzi do awersji do ryzyka, a strat - do skłonności do ryzyka",
+            "Efekt wynika z niskiego poziomu inteligencji emocjonalnej",
+            "Ludzie zawsze wybierają opcję przedstawioną jako pierwsza",
+          ],
+          c: 1,
+          e: "W ramie zysków ('200 osób uratowanych NA PEWNO') 72% wybiera pewną opcję (awersja do ryzyka). W ramie strat ('400 osób umrze NA PEWNO') 78% wybiera ryzyko (skłonność do ryzyka). Matematycznie opcje są identyczne, ale zmiana punktu odniesienia radykalnie zmienia preferencje. To NIE jest efekt kolejności, ani kwestia inteligencji - występuje nawet u ekspertów. Kluczem jest asymetria funkcji wartości i zmiana domeny oceny z zysków na straty. Pokazuje to, że racjonalność człowieka jest ograniczona przez sposób prezentacji informacji.",
+        },
+        {
+          q: "Pytanie 5: W zadaniu Wieży Hanoi często obserwuje się paradoks - osoby znające ogólną strategię czasem wykonują więcej ruchów niż początkujący. Co to ilustruje?",
+          o: [
+            "Heurystykę zakotwiczenia w problemach przestrzennych",
+            "Prawo Parkinsona - praca rozszerza się by wypełnić czas",
+            "Efekt Einstellung - utrwalona strategia blokuje dostęp do optymalnych rozwiązań",
+            "Zasadę najmniejszego wysiłku poznawczego",
+          ],
+          c: 2,
+          e: "Efekt Einstellung (nastawienie, mental set) to przykład negatywnego transferu wiedzy, opisany przez Luchinsa. Osoba znająca standardowe rozwiązanie może automatycznie stosować tę sekwencję nawet gdy istnieje prostsze rozwiązanie. Utrwalony schemat działa jak mentalne ograniczenie - aktywuje się automatycznie i blokuje alternatywy. Pokazuje, że ekspertyza może szkodzić przez nadmierną automatyzację i brak elastyczności poznawczej. Ilustruje różnicę między wiedzą proceduralną (jak robić) a metapoznawczą (kiedy stosować). Przeciwdziałanie wymaga świadomego zahamowania automatycznej strategii i deliberate practice.",
+        },
+        {
+          q: "Pytanie 6: Schematy poznawcze to trwałe reprezentacje umysłowe organizujące wiedzę. W badaniach Bartletta nad pamięcią opowiadań ('Wojna duchów') jaką główną funkcję pełnią schematy?",
+          o: [
+            "Umożliwiają dosłowne, fotograficzne odtwarzanie szczegółów",
+            "Służą wyłącznie do organizacji informacji percepcyjnych",
+            "Prowadzą do rekonstrukcji wspomnień zgodnie z kulturowymi oczekiwaniami, nawet kosztem dokładności",
+            "Zapobiegają jakimkolwiek zniekształceniom w zapamiętywaniu",
+          ],
+          c: 2,
+          e: "Bartlett (1932) przeprowadził przełomowe badania zapoczątkowujące konstruktywistyczne podejście do pamięci. Brytyjscy uczestnicy systematycznie zniekształcali szczegóły opowiadania rdzennych Amerykanów zgodnie ze swoimi schematami: pomijali niezrozumiałe elementy, zastępowali 'logicznymi' lub reinterpretowali. Bartlett zidentyfikował: levelowanie (upraszczanie), wyostrzanie (podkreślanie zgodnych elementów), asymilacja (dostosowywanie do ram poznawczych). Schematy NIE gwarantują dokładności, ale funkcjonują jak rusztowanie interpretacyjne - ułatwiają rozumienie zgodnego materiału, ale zniekształcają nietypowe informacje. Współczesne badania Loftus i Roedigera potwierdzają rolę schematów w konstrukcji fałszywych wspomnień.",
+        },
+        {
+          q: "Pytanie 7: Shepard i Chipman badali fizyczne podobieństwo stanów amerykańskich vs ich mentalne reprezentacje. Jaki wniosek wynika z wysokiej korelacji między tymi osądami?",
+          o: [
+            "Reprezentacje mentalne zachowują właściwości metryczne obiektów fizycznych",
+            "Ludzie używają wyłącznie kodów werbalnych do porównywania kształtów",
+            "Pamięć przestrzenna jest niezależna od percepcji wzrokowej",
+            "Brak systematycznych zniekształceń w pamięci długotrwałej",
+          ],
+          c: 0,
+          e: "Badanie Sheparda i Chipmana (1970) wykazało korelację r ≈ 0.93 między osądami podobieństwa fizycznego (patrząc na mapy) a mentalnego (z pamięci). To wskazuje na izomorfizm funkcjonalny - reprezentacje mentalne zachowują relacje przestrzenne oryginałów. Wspiera teorię analogowych reprezentacji obrazowych (Kosslyn) przeciwko czystym kodom propozycjonalnym. Istnieją jednak systematyczne zniekształcenia (np. efekt wyrównania hierarchicznego). Pamięć przestrzenna dzieli mechanizmy z percepcją wzrokową (obszary ciemieniowe). Badania fMRI pokazują, że wyobrażanie aktywuje wczesną korę wzrokową V1, co potwierdza analogowy charakter reprezentacji.",
+        },
+        {
+          q: "Pytanie 8: Badania nad rotacją mentalną u osób niewidomych od urodzenia przyniosły zaskakujące rezultaty. Co sugerują o naturze reprezentacji przestrzennych?",
+          o: [
+            "Osoby niewidome nie potrafią wykonywać zadań rotacji mentalnej",
+            "Rotacja mentalna może zachodzić w modalności dotykowej/haptycznej, podważając konieczność wizualnego kodu",
+            "Niewidomi używają wyłącznie propozycjonalnych opisów werbalnych",
+            "Rotacja mentalna wymaga zawsze wcześniejszego doświadczenia wzrokowego",
+          ],
+          c: 1,
+          e: "Badania Marmora i Zabeck (1976), później Carpenter i Eisenberg wykazały, że niewidomi od urodzenia wykonują zadania rotacji z podobną liniową zależnością czasu od kąta, eksplorując kształty haptycznie. Podważa to tezę o konieczności wizualnego kodu i sugeruje, że reprezentacje przestrzenne mogą być amodalne lub supramodalne - niezależne od konkretnej modalności. Shepard nazwał to 'przestrzenią psychofizyczną' - abstrakcyjna, budowana wzrokowo lub haptycznie. Neuropsychologia pokazuje, że u niewidomych obszary 'wzrokowe' są rekrutowane do dotyku (plastyczność międzymodalna), a rotacja aktywuje płaty ciemieniowe niezależnie od modalności.",
+        },
+        {
+          q: "Pytanie 9: W badaniach Loftus nad efektem dezinformacji uczestnicy oglądali film z wypadku. Pytanie 'Jak szybko jechały gdy się ZDERZYŁY?' dawało wyższe prędkości i 'pamięć' nieistniejącego szkła. Co to demonstruje?",
+          o: [
+            "Pamięć jest niemodyfikowalnym zapisem doświadczeń",
+            "Późniejsze sugestie językowe mogą retroaktywnie zmieniać pierwotne ślady pamięciowe",
+            "Ludzie zawsze świadomie kłamią w odpowiedzi na sugestywne pytania",
+            "Język nie ma wpływu na procesy pamięciowe",
+          ],
+          c: 1,
+          e: "Efekt dezinformacji Loftus pokazuje konstruktywny charakter pamięci. Zmiana czasownika ('zderzyły' vs 'zetknęły', 'roztrzaskały') wpływała na szacowane prędkości i generowała fałszywe wspomnienia szkła. Pamięć NIE jest niemodyfikowalnym zapisem, ale podlega rekonstrukcji. Późniejsze informacje integrują się z oryginalnym śladem przez konsolidację. To NIE świadome kłamstwo - ludzie szczerze wierzą w te wspomnienia. Język moduluje kodowanie i przypominanie. Efekt ma kluczowe implikacje dla zeznań świadków i przesłuchań. Pokazuje, że pytania prowadzące mogą tworzyć fałszywe wspomnienia, które są nie do odróżnienia od prawdziwych dla osoby je przeżywającej.",
+        },
+        {
+          q: "Pytanie 10: W wariancie efektu obramowania dotyczącym zdrowia (chirurgia vs radioterapia) pacjenci różnie oceniają te same statystyki jako 'wskaźnik przeżycia' lub 'śmiertelności'. Co to mówi o decyzjach?",
+          o: [
+            "Ludzie zawsze dokonują racjonalnych wyborów niezależnie od prezentacji",
+            "Ramowanie negatywne vs pozytywne wpływa na percepcję ryzyka mimo identycznych prawdopodobieństw",
+            "Efekt występuje tylko u osób z niskim wykształceniem",
+            "Profesjonaliści medyczni są całkowicie odporni na efekty ramowania",
+          ],
+          c: 1,
+          e: "Nawet eksperci medyczni są podatni na efekt ramowania - prezentacja tych samych danych jako zysków (przeżycie) lub strat (śmiertelność) aktywuje różne schematy oceny ryzyka. Obiektywne prawdopodobieństwa są identyczne, ale ramowanie zmienia preferencje przez asymetrię funkcji wartości. To pokazuje fundamentalne ograniczenia racjonalności człowieka - nie jesteśmy 'homo economicus' maksymalizującymi oczekiwaną użyteczność, ale istotami podatnymi na kontekst i sposób prezentacji. Badania McNeil pokazały, że lekarze i pacjenci wybierają różne terapie w zależności od ramowania, mimo tej samej skuteczności. Ma to kluczowe znaczenie dla komunikacji medycznej i informed consent.",
+        },
+        {
+          q: "Pytanie 11: Paradygmat przetwarzania informacji opiera się na konkretnych założeniach. Które z poniższych NIE jest założeniem tego paradygmatu?",
+          o: [
+            "Przetwarzanie informacji przebiega sekwencyjnie przez etapy (input-proces-output)",
+            "System poznawczy ma stałą, niezmienną pojemność niezależną od zadania i treningu",
+            "Procesy poznawcze można modelować jako algorytmy obliczeniowe",
+            "Istnieją ograniczenia pojemności i szybkości przetwarzania",
+          ],
+          c: 1,
+          e: "Paradygmat przetwarzania powstał w latach 50-60 jako reakcja na behawioryzm. Kluczowe założenia to: sekwencyjne etapy (prawdziwe), modelowanie jako algorytmy (prawdziwe), ograniczenia pojemności (prawdziwe). Jednak NIE zakłada stałej pojemności - przeciwnie, uznaje elastyczność systemu, efekty treningu (chunking Millera, deliberate practice Ericssona) i zmienność zależną od materiału i strategii. Gdyby pojemność była stała, nie obserwowalibyśmy efektów eksperckich - szachiści pamiętają więcej pozycji, programiści więcej kodu. Współczesne modele (ACT-R, SOAR) podkreślają adaptacyjność i uczenie się, nie sztywną architekturę o stałej pojemności.",
+        },
+        {
+          q: "Pytanie 12: Badania nad pamięcią wydarzeń traumatycznych (flashbulb memory) pokazują paradoks: wysokie poczucie pewności, ale często niska obiektywna dokładność. Co to ilustruje?",
+          o: [
+            "Wydarzenia emocjonalne są zawsze zapamiętywane z fotograficzną dokładnością",
+            "Silne emocje prowadzą do lepszego kodowania głównych elementów, ale nie chronią przed zniekształceniami szczegółów",
+            "Trauma zawsze prowadzi do całkowitej amnezji",
+            "Język nie odgrywa roli w kodowaniu doświadczeń traumatycznych",
+          ],
+          c: 1,
+          e: "Koncepcja flashbulb memory (Brown i Kulik, 1977) dotyczy żywych wspomnień dramatycznych wydarzeń. Badania Neissera nad katastrofą Challengera wykazały, że po 3 latach ludzie mieli wysoką pewność, ale obiektywna zgodność była niska (r=0.29). To pokazuje dysocjację między pewnością a dokładnością. Arousal emocjonalny przez amygdalę i noradrenalinę wzmacnia konsolidację CENTRALNYCH elementów (kto, co, gdzie), ale nie chroni szczegółów. Nie ma fotograficznej dokładności, trauma nie zawsze daje amnezję, a język odgrywa rolę w rekonstrukcji. Teoria weapon focus pokazuje, że stres zawęża uwagę na centralne elementy kosztem detali. Emocje modulują, ale nie eliminują konstruktywnego charakteru pamięci.",
+        },
+        {
+          q: "Pytanie 13: W badaniach metapoznawczych uczestnicy oceniali, czy zapamiętali 60% czy 90% materiału. Ich subiektywne oceny często odbiegały od obiektywnych wyników. Co to demonstruje?",
+          o: [
+            "Monitorowanie metapoznawcze jest zawsze precyzyjne i wiarygodne",
+            "Złudzenie płynności poznawczej - łatwość przypomnienia fragmentu jest mylona z kompletnym opanowaniem materiału",
+            "Ludzie zawsze niedoszacowują swojej wiedzy",
+            "Procesy metakognitywne nie mają wpływu na skuteczność uczenia się",
+          ],
+          c: 1,
+          e: "To zjawisko dotyczy osądów uczenia się (Judgments of Learning - JOL) badanych przez Nelsona i Narensa. Złudzenie płynności polega na tym, że gdy materiał jest łatwo przetwarzany (wielokrotnie czytany, dobrze zorganizowany), generuje uczucie znajomości mylone z trwałym zapamiętaniem. Bjork opisał to jako różnicę między performance (aktualna łatwość) a learning (trwała zmiana). Studenci po wielokrotnym czytaniu myślą że opanowali 90%, ale test pokazuje 60%. Kierunek błędu to zazwyczaj nadmierna pewność. Efekt wyjaśnia, dlaczego efektywne strategie (retrieval practice, spacing) czują się trudniejsze niż nieefektywne (massed practice, highlighting). Studenci preferują strategie dające iluzoryczne poczucie kompetencji.",
+        },
+        {
+          q: "Pytanie 14: Teoria podwójnego kodowania Paivio zakłada istnienie niezależnych systemów: obrazowego i werbalnego. Które przewidywanie otrzymało najsilniejsze wsparcie empiryczne?",
+          o: [
+            "Słowa konkretne (np. 'pies') są zapamiętywane lepiej niż abstrakcyjne (np. 'sprawiedliwość'), bo mogą być kodowane podwójnie",
+            "System werbalny jest całkowicie niezależny od percepcji wzrokowej",
+            "Obrazy są zawsze zapamiętywane gorzej niż słowa",
+            "Oba systemy wykorzystują identyczne struktury neuronalne",
+          ],
+          c: 0,
+          e: "Teoria Paivio (1971, 1986) postuluje dwa funkcjonalnie niezależne systemy: logosy (werbalny - sekwencyjny) i imagens (obrazowy - równoległy). Kluczowe przewidywanie to efekt konkretnościowy - słowa konkretne mają przewagę, bo mogą być kodowane podwójnie: werbalnie ('pies' jako słowo) i obrazowo (wizualizacja), podczas gdy abstrakcyjne ('sprawiedliwość') tylko werbalnie. To jedno z najlepiej replikowanych zjawisk w psychologii pamięci. Systemy współdziałają, nie są całkowicie niezależne. Obrazy mają przewagę (picture superiority effect). Neuroimaging pokazuje różne struktury: system werbalny (lewa półkula, Broca/Wernicke), obrazowy (obustronne obszary wzrokowe, ciemieniowe). Teoria wyjaśnia skuteczność metody słów kluczowych w nauce języków.",
+        },
+        {
+          q: "Pytanie 15: David Marr zaproponował model reprezentacji wzrokowej 2.5D. Jaką kluczową właściwość ma ten typ reprezentacji w porównaniu z pełnym modelem 3D?",
+          o: [
+            "Reprezentacja 2.5D zawiera informacje o głębi i orientacji powierzchni względem obserwatora, ale jest centrowana na punkcie widzenia (viewer-centered)",
+            "Model 2.5D jest całkowicie dwuwymiarowy bez jakichkolwiek informacji o głębi",
+            "Reprezentacja 2.5D jest w pełni obiektowo-centryczna (object-centered) i niezależna od punktu widzenia",
+            "Szkic 2.5D koduje wyłącznie kolory bez informacji przestrzennych",
+          ],
+          c: 0,
+          e: "Model Marra (1982) opisuje trzy poziomy reprezentacji: (1) obraz prymitywny (primal sketch) - krawędzie, kontury; (2) szkic 2.5D; (3) model 3D. Szkic 2.5D to reprezentacja pośrednia zawierająca informacje o głębi, orientacji powierzchni, nieciągłościach, ale powiązana z perspektywą obserwatora (viewer-centered) - zmienia się gdy obracamy głowę. To NIE jest płaski obraz 2D bez głębi. Model 3D jest object-centered - niezależny od kąta widzenia, pozwala rozpoznać obiekt z dowolnej perspektywy. 2.5D koduje geometrię, nie tylko kolor. Marr argumentował, że ten etap jest konieczny, bo system musi zintegrować źródła głębi (stereopsis, ruch, zasłanianie) w centrycznej-na-obserwatora reprezentacji, zanim utworzy stabilny model 3D.",
+        },
+        {
+          q: "Pytanie 16: W koncepcji Andrzeja Kolańczyka wyróżniono przetwarzanie ekstensywne i intensywne. Które stwierdzenie najlepiej charakteryzuje tryb ekstensywny?",
+          o: [
+            "Głębokie, analityczne przetwarzanie z koncentracją na szczegółach",
+            "Powierzchowne, panoramiczne przetwarzanie szerokiego pola informacji z rozproszoną uwagą",
+            "Przetwarzanie sekwencyjne z wysokim zaangażowaniem uwagi kontrolowanej",
+            "Koncentracja na pojedynczym elemencie z wykluczeniem kontekstu",
+          ],
+          c: 1,
+          e: "Koncepcja Kolańczyka (1991, 'O różnicy między umysłem a świadomością') to oryginalny polski wkład w psychologię poznawczą. EKSTENSYWNY - szerokie, płytkie, panoramiczne przetwarzanie dużego obszaru z rozproszoną uwagą, umożliwiające detekcję zmian i orientację w środowisku. INTENSYWNY - wąskie, głębokie, skoncentrowane przetwarzanie małego obszaru z fokusem uwagi, umożliwiające szczegółową analizę. Koncepcja zbieżna z rozróżnieniem Navona (globalny vs lokalny), Treismana (preattentive vs attentive) i teorią dual-process. Kolańczyk łączy to z poziomami świadomości - ekstensywny z fringe consciousness (peryferijna), intensywny z focal consciousness. Praktyczne zastosowanie w UI - użytkownicy najpierw skanują ekstensywnie (layout), potem intensywnie (czytanie).",
+        },
+        {
+          q: "Pytanie 17: Metoda lokacji (method of loci) - 'pałac pamięci' - wykorzystuje kojarzenie informacji z miejscami w wyobrażonej przestrzeni. Dlaczego ta mnemotechnika jest tak skuteczna?",
+          o: [
+            "Wykorzystuje pamięć proceduralną zamiast deklaratywnej",
+            "Wykorzystuje doskonałą pamięć przestrzenną człowieka oraz bogate kodowanie kontekstowe",
+            "Eliminuje potrzebę elaboracji semantycznej",
+            "Opiera się wyłącznie na powtórzeniach bez struktury poznawczej",
+          ],
+          c: 1,
+          e: "Metoda lokacji to najstarsza udokumentowana mnemotechnika, opisana przez Cycerona (~55 p.n.e.), używana przez mistrzów pamięci. Skuteczność wynika z wykorzystania ewolucyjnie starej i wydajnej pamięci przestrzennej (hipokamp, place cells, grid cells) oraz tworzenia bogatego kodowania epizodycznego przez kojarzenie abstrakcyjnych informacji z konkretnymi lokalizacjami. To wciąż pamięć deklaratywna, nie proceduralna. Metoda WYMAGA elaboracji semantycznej - tworzenie żywych obrazów to forma głębokiego przetwarzania. Nie opiera się tylko na powtórzeniach. Badania fMRI mistrzów pamięci (Maguire 2003) pokazują intensywną aktywację szlaku przestrzennego (hipokamp-retrosplenial-precuneus). Skuteczność ilustruje zasadę kodowania specyficznego Tulvinga - bogaty kontekst dostarcza efektywnych wskazówek.",
+        },
+        {
+          q: "Pytanie 18: Badania nad cichą artykulacją pokazują, że jej blokowanie (np. przez powtarzanie 'ta-ta-ta') pogarsza wykonanie. W jakich zadaniach ten efekt jest najsilniejszy?",
+          o: [
+            "W zapamiętywaniu konkretnych obrazów",
+            "W zadaniach percepcyjnych wymagających szybkiej reakcji",
+            "W zapamiętywaniu abstrakcyjnych symboli matematycznych lub sekwencji cyfrowych",
+            "W rozpoznawaniu twarzy",
+          ],
+          c: 2,
+          e: "Cicha artykulacja (subvocal rehearsal) to wewnętrzne powtarzanie materiału werbalnego, kluczowy mechanizm pętli fonologicznej w modelu Baddeleya. Supresja artykulacyjna (powtarzanie 'ta-ta-ta') blokuje pętlę. Najsilniejszy efekt występuje przy zapamiętywaniu materiału werbalnego/symbolicznego trudnego do zakodowania wizualnie - sekwencje cyfrowe, abstrakcyjne symbole matematyczne, pseudosłowa. Materiał konkretny (obrazy, twarze) może być zakodowany wizualnie, więc jest mniej zależny od pętli fonologicznej. Zadania percepcyjne nie wymagają utrzymywania w pamięci roboczej. Badania Baddeleya pokazały, że supresja eliminuje efekt podobieństwa fonologicznego i efekt długości słowa, potwierdzając rolę pętli w utrzymywaniu informacji werbalnej.",
+        },
+        {
+          q: "Pytanie 19: W badaniach nad pamięcią przestrzenną ludzie popełniają systematyczne błędy w szacowaniu odległości między punktami. Co wpływa na osądy odległości według efektu 'wyrównywania' (alignment)?",
+          o: [
+            "Wyłącznie fizyczna metryczna odległość euklidesowa",
+            "Relacje kategoryczne i hierarchie przestrzenne (np. przynależność do tej samej dzielnicy) zniekształcają percepcję odległości",
+            "Odległości są zawsze szacowane z idealną precyzją",
+            "Tylko czas przejścia między punktami, nie ich lokalizacja przestrzenna",
+          ],
+          c: 1,
+          e: "Pamięć przestrzenna jest organizowana hierarchicznie i kategorialnie - miejsca z tej samej kategorii/regionu są postrzegane jako bliższe, niż wynika z fizycznej odległości. To pokazuje, że reprezentacje przestrzenne nie są dokładnymi 'mapami' ale konstrukcjami poznawczymi. Badania Tversky'ego wykazały systematyczne zniekształcenia: efekt wyrównania (miasta w tym samym stanie pamiętane jako bliższe), efekt rotacji (San Diego postrzegane jako na zachód od Reno, choć jest na wschód), asymetria (odległość A→B ≠ B→A). Stevens i Coupe pokazali, że hierarchiczna organizacja (kontynent→kraj→miasto) wprowadza błędy. Czas przejścia wpływa, ale nie jest jedynym czynnikiem. Reprezentacje kodują relacje funkcjonalne i semantyczne, nie tylko metryczne.",
+        },
+        {
+          q: "Pytanie 20: Halucynacje definiuje się jako percepcje bez zewnętrznego bodźca sensorycznego. Który mechanizm poznawczy najlepiej wyjaśnia powstawanie halucynacji w kontekście modeli bayesowskich percepcji?",
+          o: [
+            "Całkowity brak jakiejkolwiek aktywności w korze wzrokowej",
+            "Nadmierna waga przypisywana oczekiwaniom (priors) względem danych sensorycznych (likelihood)",
+            "Halucynacje są wyłącznie wynikiem uszkodzeń receptorów obwodowych",
+            "Brak funkcjonowania pamięci roboczej",
+          ],
+          c: 1,
+          e: "W ujęciu bayesowskim percepcja to synteza danych sensorycznych (likelihood) i oczekiwań (priors). Halucynacje mogą wynikać z zaburzenia tej równowagi - gdy modele predykcyjne (top-down) dominują nad słabymi danymi sensorycznymi (bottom-up), umysł 'widzi' to, czego oczekuje mimo braku bodźca. To zgodne z teorią predykcyjnego kodowania (predictive coding) - mózg generuje hipotezy o świecie i koryguje je danymi sensorycznymi. W schizofrenii może być zaburzona precyzja przypisywana priors vs likelihood. Halucynacje NIE wynikają z braku aktywności wzrokowej (przeciwnie - nadaktywność), ani z uszkodzeń receptorów (problem jest centralny, nie obwodowy). Pamięć robocza może być zaangażowana, ale nie jest głównym mechanizmem. Model bayesowski integruje neurobiologię z fenomenologią halucynacji.",
+        },
+        {
+          q: "Pytanie 21: W klasycznych badaniach Gicka i Holyoak nad transferem analogicznym uczestnicy czytali historię o generale atakującym fortecę małymi grupami z różnych kierunków, a potem rozwiązywali problem radioterapii guza. Dlaczego większość nie dostrzegła analogii bez podpowiedzi?",
+          o: [
+            "Problem analogii jest zawsze niemożliwy do rozwiązania bez treningu",
+            "Transfer analogiczny wymaga rozpoznania głębokiej struktury relacyjnej, nie powierzchownych podobieństw - ludzie kodują historie powierzchownie",
+            "Ludzie nie posiadają zdolności do myślenia analogicznego",
+            "Obie sytuacje nie mają żadnych wspólnych elementów strukturalnych",
+          ],
+          c: 1,
+          e: "Badania Gicka i Holyoak pokazują, że spontaniczny transfer analogiczny jest rzadki, ponieważ ludzie naturalnie kodują problemy na poziomie powierzchownym (kontekst, słowa kluczowe, konkretne obiekty). Skuteczna analogia wymaga abstrakcyjnego mapowania głębokiej struktury relacyjnej - w tym przypadku: rozproszenie siły z wielu kierunków na jeden cel centralny. Problem generała i problem radioterapii dzielą tę samą strukturę relacyjną (konwergencja), ale różnią się kontekstem powierzchownym (wojsko vs medycyna). Bez wskazówki tylko 10% dostrzegło analogię, ze wskazówką 75%. To pokazuje, że myślenie analogiczne wymaga świadomego wysiłku abstrakcji i nie następuje automatycznie. Gentner opisała to w teorii mapowania strukturalnego - ekspertyza polega na rozpoznawaniu głębokich struktur relacyjnych niezależnie od powierzchni. Ma to kluczowe znaczenie dla edukacji i rozwiązywania problemów.",
+        },
+        {
+          q: "Pytanie 22: W terapii poznawczo-behawioralnej (CBT) kluczowym elementem jest identyfikacja 'głębokich przekonań' (core beliefs) leżących u podstaw automatycznych myśli. Który mechanizm poznawczy wyjaśnia, dlaczego zmiana tych przekonań jest trudna?",
+          o: [
+            "Głębokie przekonania są genetycznie zdeterminowane i niemodyfikowalne",
+            "Działają jak schematy poznawcze - filtrują uwagę i interpretację, tworząc błędne koło potwierdzające",
+            "Mózg nie ma zdolności do reorganizacji struktur poznawczych",
+            "Język nie ma wpływu na zmianę przekonań",
+          ],
+          c: 1,
+          e: "Głębokie przekonania (core beliefs) w CBT funkcjonują jak potężne schematy poznawcze - selektywnie kierują uwagę na informacje je potwierdzające (attention bias), wpływają na interpretację niejednoznacznych sytuacji (interpretation bias) i są odporne na obalanie przez mechanizm błędu potwierdzenia (confirmation bias). Tworzą samospełniającą się przepowiednię: przekonanie 'jestem niekompetentny' → selektywna uwaga na porażki → ignorowanie sukcesów → wzmocnienie przekonania. Beck opisał triady poznawcze (Ja-Świat-Przyszłość) jako filtry interpretacyjne. Zmiana wymaga: (1) świadomości schematu, (2) celowego poszukiwania dowodów przeciwnych, (3) behawioralnych eksperymentów testujących przekonanie, (4) wielokrotnego doświadczania sprzecznych danych. Mózg MA plastyczność (neurogeneza, Long-Term Potentiation), ale zmiana wymaga czasu i powtórzeń. Język odgrywa kluczową rolę w restrukturyzacji poznawczej - nazywanie i kwestionowanie myśli automatycznych.",
+        },
+        {
+          q: "Pytanie 23: Hamowanie oboczne (lateral inhibition) w siatkówce oka to mechanizm, w którym pobudzone fotoreceptory hamują aktywność sąsiednich komórek. Jaka jest funkcja poznawcza tego mechanizmu?",
+          o: [
+            "Zmniejsza ostrość widzenia i powoduje zamazanie obrazu",
+            "Wzmacnia kontrast na granicach obiektów, poprawiając ostrość i detekcję krawędzi",
+            "Służy wyłącznie adaptacji do ciemności",
+            "Nie ma żadnego wpływu na percepcję wzrokową",
+          ],
+          c: 1,
+          e: "Hamowanie oboczne to fundamentalny mechanizm wczesnego przetwarzania wzrokowego działający na poziomie siatkówki (komórki poziome) i jądra kolankowatego bocznego. Pobudzone fotoreceptory hamują sąsiednie komórki, co wzmacnia kontrast na granicach między obszarami o różnej jasności - efekt pasków Macha (iluzja dodatkowego przyciemnienia/rozjaśnienia na granicach). Funkcja: zwiększenie ostrości percepcyjnej i ułatwienie segmentacji obrazu przez podkreślanie krawędzi, które są kluczowe dla rozpoznawania obiektów. To NIE zmniejsza ostrości, nie służy tylko adaptacji do ciemności (choć jest z nią związane). Mechanizm ilustruje ogólną zasadę kodowania ekonomicznego - system nerwowy koduje ZMIANY i RÓŻNICE efektywniej niż absolutne wartości. Hartline otrzymał Nagrodę Nobla (1967) za badania nad hamowaniem obocznym u skrzyplocza, które stały się fundamentem dla zrozumienia przetwarzania informacji w systemach nerwowych.",
+        },
+        {
+          q: "Pytanie 24: Teoria zasobów uwagi Kahnemana zakłada, że istnieje ograniczona pula zasobów mentalnych. Co się dzieje, gdy osoba próbuje wykonywać jednocześnie dwa wymagające zadania?",
+          o: [
+            "Zadania nigdy nie interferują ze sobą, niezależnie od trudności",
+            "Pojawia się interferencja - zadania konkurują o ograniczone zasoby, co pogarsza wykonanie przynajmniej jednego z nich",
+            "Wykonanie obu zadań zawsze się poprawia przez efekt synergii",
+            "Zasoby uwagi są nieograniczone i elastyczne",
+          ],
+          c: 1,
+          e: "Teoria zasobów Kahnemana (1973) postuluje, że uwaga to ograniczona pula zasobów mentalnych alokowanych między zadania. Wykonywanie dwóch zadań wymagających wymaga alokacji zasobów - gdy łączne wymagania przekraczają dostępną pulę, pojawia się interferencja i pogorszenie wykonania (dual-task interference). Stopień interferencji zależy od: (1) podobieństwa zadań (strukturalna interferencja), (2) wymagań zasobowych każdego zadania, (3) stopnia automatyzacji. Klasyczne badania: prowadzenie auta + rozmowa przez telefon = wydłużony czas reakcji. Zadania łatwe/zautomatyzowane mogą być wykonywane równolegle bez interferencji. Teoria konkurencyjne: Wickens proponuje wielokrotne pule zasobów (wzrokowe vs słuchowe, przestrzenne vs werbalne) - interferencja silniejsza gdy zadania używają tej samej puli. Praktyczne zastosowanie: projektowanie interfejsów, bezpieczeństwo (multitasking podczas prowadzenia), organizacja pracy.",
+        },
+        {
+          q: "Pytanie 25: W rozwoju poznawczym dziecka następuje przejście od myślenia konkreatnego do abstrakcyjnego. Teoria Piageta sugeruje, że zdolność do rozumowania dedukcyjnego na poziomie formalnym pojawia się w adolescencji. Co umożliwia tę zmianę?",
+          o: [
+            "Wyłącznie dojrzewanie biologiczne mózgu bez wpływu doświadczenia",
+            "Rozwój operacji formalnych pozwala na myślenie hipotetyczne i manipulowanie abstrakcyjnymi relacjami hierarchicznymi",
+            "Dzieci nie są w stanie myśleć logicznie przed 18 rokiem życia",
+            "Język nie odgrywa żadnej roli w rozwoju myślenia abstrakcyjnego",
+          ],
+          c: 1,
+          e: "Stadium operacji formalnych Piageta (od ok. 11-12 lat) charakteryzuje się zdolnością do: (1) myślenia hipotetyczno-dedukcyjnego - rozważanie możliwości 'co by było gdyby', (2) manipulowania zmiennymi w umyśle (kombinatoryka), (3) rozumowania o abstrakcyjnych relacjach hierarchicznych, (4) myślenia o myśleniu (metakognicja). Przejście od konkretnych operacji (manipulacja obserwowalnymi obiektami) do formalnych umożliwia naukę algebry, filozofii, myślenia naukowego. To NIE tylko dojrzewanie biologiczne - rola doświadczenia i edukacji jest kluczowa (krytyka Piageta przez Vygotsky'ego - ZBR, rusztowanie). Nie wszyscy dorośli osiągają operacje formalne w każdej dziedzinie (domain-specific development). Język odgrywa fundamentalną rolę (Vygotsky) - internalizacja mowy społecznej umożliwia abstrakcyjne myślenie. Neurobiologia: dojrzewanie kory przedczołowej (kontrola wykonawcza, planowanie) trwa do ok. 25 roku życia, co wspiera rozwój myślenia abstrakcyjnego.",
+        },
+        {
+          q: "Pytanie 26: Postrzeganie głębi przestrzennej opiera się na różnych rodzajach wskazówek. Które z poniższych są wskazówkami jednocznymi (monocular depth cues)?",
+          o: [
+            "Wyłącznie dysproporcja siatkówkowa i konwergencja oczu",
+            "Paralaksa ruchu, perspektywa liniowa, nakładanie się obiektów, gradient tekstury",
+            "Tylko stereopsis wymagający widzenia obuocznego",
+            "Głębi nie można postrzegać jednym okiem",
+          ],
+          c: 1,
+          e: "Wskazówki jednooczne (monocular depth cues) - dostępne dla jednego oka - obejmują: (1) paralaksa ruchu (motion parallax) - bliższe obiekty przesuwają się szybciej, (2) perspektywa liniowa - równoległe linie zbiegają się w punkcie zbiegu, (3) nakładanie (interposition) - bliższy obiekt zasłania dalszy, (4) gradient tekstury - tekstura gęstnieje z odległością, (5) perspektywa atmosferyczna - dalekie obiekty bardziej mgliste, (6) cienie i oświetlenie, (7) względna wielkość, (8) wysokość w polu widzenia. Wskazówki obuoczne (binocular) wymagają dwóch oczu: (1) dysproporcja siatkówkowa (retinal disparity/stereopsis) - różnice obrazów z obu oczu, (2) konwergencja - kąt skrzyżowania osi wzrokowych. Malarze od renesansu wykorzystują wskazówki jednooczne do tworzenia iluzji głębi na płaskim płótnie. Osoby jednooczne (po utracie oka) mogą funkcjonować używając wskazówek jednoocznych, choć tracą stereoskopową percepcję głębi do ~6 metrów.",
+        },
+        {
+          q: "Pytanie 27: Efekt cocktail party (Cherry, 1953) pokazuje, że pomimo skupienia uwagi słuchowej na jednej rozmowie, niektóre bodźce z kanału niekontrolowanego przebijają się do świadomości. Jakie informacje najłatwiej przełamują filtr uwagi?",
+          o: [
+            "Wyłącznie informacje o wysokiej intensywności fizycznej (głośność)",
+            "Semantycznie istotne informacje jak własne imię lub słowa alarmowe przebijają się przez filtr",
+            "Żadne informacje z kanału niekontrolowanego nie mogą dotrzeć do świadomości",
+            "Tylko informacje w języku obcym przełamują filtr uwagi",
+          ],
+          c: 1,
+          e: "Efekt cocktail party (Colin Cherry, 1953) demonstruje, że uwaga słuchowa nie jest całkowitym filtrem. W klasycznym eksperymencie shadowing (natychmiastowe powtarzanie komunikatu z jednego ucha) uczestnicy nie pamiętali treści z drugiego ucha, ALE reagowali gdy usłyszeli własne imię lub słowa alarmowe ('pożar!'). To pokazuje, że informacje z kanału niekontrolowanego są przetwarzane preattencyjnie na poziomie semantycznym, a istotne przełamują selekcję uwagową. Wspiera to model atenuacji Treismanki (sygnał osłabiany, nie eliminowany) przeciwko wczesnemu filtrowi Broadbenta. Współczesne badania ERP (Event-Related Potentials) pokazują, że własne imię wywołuje potencjał N400 (przetwarzanie semantyczne) nawet bez świadomej uwagi. Mechanizm: stałe monitorowanie znaczenia w tle + obniżony próg aktywacji dla istotnych bodźców. Praktyczne zastosowanie: systemy alarmowe (używaj wyróżniających się dźwięków), projektowanie interfejsów (uwzględnij ograniczenia uwagi podzielnej).",
+        },
+      ];
+
+      let curr = 0;
+      let ans = {};
+
+      function start() {
+        document.getElementById("startScreen").style.display = "none";
+        document.getElementById("quizScreen").classList.add("active");
+        load();
+      }
+
+      function load() {
+        const question = q[curr];
+        document.getElementById("question").textContent = question.q;
+        document.getElementById("counter").textContent = `Pytanie ${
+          curr + 1
+        } z ${q.length}`;
+        document.getElementById("progress").style.width =
+          ((curr + 1) / q.length) * 100 + "%";
+
+        const opts = document.getElementById("options");
+        opts.innerHTML = "";
+        question.o.forEach((opt, i) => {
+          const div = document.createElement("div");
+          div.className = "option";
+          if (ans[curr] === i) div.classList.add("selected");
+          div.onclick = () => select(i);
+          div.innerHTML = `<div class="letter">${String.fromCharCode(
+            65 + i
+          )}</div><div class="option-text">${opt}</div>`;
+          opts.appendChild(div);
+        });
+
+        document.getElementById("explanation").classList.remove("show");
+        document.getElementById("prev").disabled = curr === 0;
+        document.getElementById("next").textContent =
+          curr === q.length - 1 ? "Zakończ" : "Następne →";
+      }
+
+      function select(i) {
+        ans[curr] = i;
+        const question = q[curr];
+        const opts = document.querySelectorAll(".option");
+        opts.forEach((opt, idx) => {
+          opt.classList.remove("selected", "correct", "incorrect");
+          if (idx === i) opt.classList.add("selected");
+          if (idx === question.c) opt.classList.add("correct");
+          if (idx === i && idx !== question.c) opt.classList.add("incorrect");
+        });
+        document.getElementById("explanationText").textContent = question.e;
+        document.getElementById("explanation").classList.add("show");
+      }
+
+      function next() {
+        if (curr < q.length - 1) {
+          curr++;
+          load();
+        } else {
+          finish();
+        }
+      }
+
+      function prev() {
+        if (curr > 0) {
+          curr--;
+          load();
+        }
+      }
+
+      function finish() {
+        let correctCount = 0;
+        q.forEach((question, i) => {
+          if (ans[i] === question.c) correctCount++;
+        });
+        const total = q.length;
+        const pct = Math.round((correctCount / total) * 100);
+
+        document.getElementById("quizScreen").style.display = "none";
+        document.getElementById("results").classList.add("show");
+        document.getElementById(
+          "score"
+        ).textContent = `${correctCount}/${total}`;
+        document.getElementById("correct").textContent = correctCount;
+        document.getElementById("incorrect").textContent = total - correctCount;
+        document.getElementById("percent").textContent = pct + "%";
+
+        let msg = "";
+        if (pct >= 90)
+          msg = "🏆 Doskonały wynik! Mistrzowskie opanowanie materiału!";
+        else if (pct >= 75)
+          msg =
+            "🎯 Bardzo dobry wynik! Świetna znajomość psychologii poznawczej!";
+        else if (pct >= 60) msg = "👍 Dobry wynik! Solidna podstawa.";
+        else msg = "📚 Warto powtórzyć materiał.";
+        document.getElementById("msg").textContent = msg;
+      }
+    </script>
+  </body>
+</html>
